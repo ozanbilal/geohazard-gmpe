@@ -73,13 +73,15 @@ def parse_gsims(names: Sequence[str]) -> List[object]:
 def parse_imts(names: Sequence[str]) -> List[object]:
     if not names or len(names) > MAX_IMTS:
         raise ComputeError("imts_count", f"1-{MAX_IMTS} IMT verilmeli.")
-    out = []
+    # ContextMaker indexes its output by unique canonical IMT strings.
+    by_label = {}
     for name in names:
         try:
-            out.append(imt_module.from_string(name))
+            imt = imt_module.from_string(name)
         except Exception:
             raise ComputeError("unknown_imt", f"IMT tanınmadı: {name[:40]}") from None
-    return out
+        by_label.setdefault(imt.string, imt)
+    return list(by_label.values())
 
 
 def check_support(gsim_names: Sequence[str], gsims: Sequence[object], imts: Sequence[object]) -> None:
