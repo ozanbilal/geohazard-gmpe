@@ -133,3 +133,17 @@ def test_vertical_fault_rjb_from_planar_rupture():
     assert d["rjb"][0] < 0.5 and d["rjb"][1] < 0.5  # iz üstü: kırık köşesi ve parça ortası
     assert all(rjb <= rrup + 0.05 for rjb, rrup in zip(d["rjb"], d["rrup"]))
     assert 21.0 < d["rjb"][2] < 24.0  # SimpleFaultSurface: 22,3 km (kite ile 63,7 km çıkıyordu)
+
+@pytest.mark.parametrize("requested,unique", [
+    (["PGA", "PGA"], ["PGA"]),
+    (["SA(1.0)", "PGA", "SA(1.00)", "SA(0.2)"], ["SA(1.0)", "PGA", "SA(0.2)"]),
+])
+def test_http_duplicate_imts_match_unique_request(monkeypatch, requested, unique):
+    monkeypatch.setenv("GMPE_SERVICE_KEY", "k" * 32)
+    client = TestClient(app)
+    headers = {"X-Service-Key": "k" * 32}
+    expected = client.post("/v1/scenario", json=_body(imts=unique), headers=headers)
+    actual = client.post("/v1/scenario", json=_body(imts=requested), headers=headers)
+    assert expected.status_code == actual.status_code == 200
+    assert actual.json() == expected.json()
+    assert list(actual.json()["results"]["BooreEtAl2014"]) == unique
