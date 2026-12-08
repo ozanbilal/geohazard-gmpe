@@ -21,5 +21,6 @@ RUN python -m gmpe_service.warmup /tmp/warmup_rupture.xml \
 USER gmpe
 EXPOSE 8080
 # Varsayılan tek süreç: her uvicorn işçisi OpenQuake'i ayrıca yükler (~330-400 MB). /v1/scenario
-# senkron uç olduğu için tek süreçte de eşzamanlı istekler iş parçacığı havuzunda koşar.
-CMD ["sh", "-c", "uvicorn gmpe_service.app:app --host :: --port ${PORT:-8080} --workers ${WEB_CONCURRENCY:-1}"]
+# senkron uç olduğu için tek süreçte de eşzamanlı istekler iş parçacığı havuzunda koşar. Başlatıcı
+# soketi IPv4+IPv6 açar (tek süreçli uvicorn :: üzerinde yalnız IPv6 dinler; bkz. serve.py).
+CMD ["python", "-m", "gmpe_service.serve"]
