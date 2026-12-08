@@ -27,7 +27,8 @@ zorunlu). Anahtar tanımlı değilse uç 503 döner. Sınırlar GeoHazard ile ay
 |---|---|
 | `GMPE_SERVICE_KEY` | GeoHazard ile paylaşılan anahtar (zorunlu, ≥ 32 karakter) |
 | `GMPE_SOURCE_URL` | Bu reponun herkese açık adresi (`/source` yanıtında görünür) |
-| `PORT`, `WEB_CONCURRENCY` | uvicorn portu ve işçi sayısı |
+| `PORT`, `WEB_CONCURRENCY` | uvicorn portu ve işçi sayısı (varsayılan 1; her işçi OpenQuake'i ayrıca yükler, ~330-400 MB) |
+| `NUMBA_CACHE_DIR`, `NUMBA_CPU_NAME` | imajda hazır numba önbelleği (`/app/.numba_cache`, `generic`); `Dockerfile` ayarlar |
 
 ## Geliştirme
 
